@@ -1,57 +1,146 @@
 /*
- * 设计令牌 — 工业仪表 / 精密仪器方向
- * 碳黑底 + Alienware 红强调 + 冷青数据色，等宽数字，发丝边框
+ * 设计令牌 — 精密仪表 / 战术简洁 (Instrument-grade)
+ *
+ * 视觉语言：石墨冷调（中性色带极轻微蓝调）+ Alienware 红作硬件性能语义色。
+ * 结构仍是 Apple 分组表单，密度与双主题基线不动——只升级"质感"。
+ *
+ * 颜色语义（务必遵守）：
+ *   蓝 --accent     = 软件交互（按钮/选中/焦点/开关）
+ *   红 --perf       = 硬件性能状态（转速环/温度热态/G 模式）
+ *   橙 --orange     = 过渡/受管提示
+ *   绿 --green      = 正常/运行中
+ * 红只作点缀，绝不做界面主色。
  */
 :root {
-  /* 色彩语义层：主色 60% / 表面 30% / 强调 10% */
-  --color-bg:        #0b0d10;
-  --color-surface:   #14181d;
-  --color-surface-2: #1a1f26;
-  --color-surface-3: #222932;
-  --color-text:      #e8edf2;
-  --color-muted:     #8a95a3;
-  --color-faint:     #5b6673;
-  --color-border:    rgba(232, 237, 242, 0.10);
-  --color-border-strong: rgba(232, 237, 242, 0.20);
+  color-scheme: light dark;
 
-  --color-accent:      #e11c2d;   /* Alienware 红 */
-  --color-accent-dim:  rgba(225, 28, 45, 0.14);
-  --color-accent-glow: rgba(225, 28, 45, 0.42);
-  --color-cyan:        #38d6e8;   /* 冷数据色 */
-  --color-amber:       #f2a93b;
-  --color-green:       #52d18a;
-  --color-red:         #e11c2d;
+  /* ---- 表面：石墨冷调，中性色带极轻微蓝调（避免纯灰的死板） ---- */
+  --bg:            #e8eaee;   /* 窗口底 */
+  --bg-card:       #ffffff;   /* 分组容器 */
+  --bg-sidebar:    #dfe2e7;   /* 侧边栏（比窗口底再冷一点） */
+  --bg-input:      #ffffff;
+  --bg-hud:        #24272b;
 
-  /* 字体：展示字 Chakra Petch，数据字 JetBrains Mono，中文回退苹方 */
-  --font-display: 'Chakra Petch', 'PingFang SC', sans-serif;
-  --font-data:    'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
-  --font-body:    -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  /* ---- 文字 ---- */
+  --text:          #14171c;
+  --text-2:        #5f6570;
+  --text-3:        #858b96;   /* 组标题、组脚、辅助说明 */
 
-  /* 字阶（1.25 比例） */
-  --fs-xs:   0.6875rem;   /* 11 */
-  --fs-sm:   0.8125rem;   /* 13 */
-  --fs-base: 1rem;        /* 16 */
-  --fs-lg:   1.25rem;     /* 20 */
-  --fs-xl:   1.625rem;    /* 26 */
-  --fs-2xl:  2.25rem;     /* 36 */
-  --fs-3xl:  3.5rem;      /* 56 */
-  --fs-hero: 5rem;        /* 80 */
+  /* ---- 分隔与填充 ---- */
+  --sep:           rgba(24, 32, 48, .085);
+  --sep-strong:    rgba(24, 32, 48, .16);
+  --fill:          rgba(90, 104, 128, .09);
+  --fill-strong:   rgba(90, 104, 128, .18);
+  --hover:         rgba(24, 32, 48, .045);
+  --side-sel:      rgba(30, 40, 58, .075);
+  --side-sel-hover:rgba(30, 40, 58, .055);
 
-  /* 间距梯度 */
-  --space-1: 4px; --space-2: 8px; --space-3: 16px;
-  --space-4: 24px; --space-5: 32px; --space-6: 48px; --space-7: 64px;
+  /* ---- 交互色（蓝）：仅软件交互 ---- */
+  --accent:        #0a7cff;
+  --accent-text:   #0062cc;
+  --accent-soft:   rgba(10, 124, 255, .13);
 
-  /* 圆角 */
-  --radius-sm: 3px; --radius-md: 6px; --radius-lg: 12px;
+  /* ---- 语义色 ---- */
+  --red:           #ff3b30;
+  --red-text:      #c8140a;
+  --orange:        #ff9500;
+  --orange-text:   #9c4e00;
+  --green:         #34c759;
+  --green-text:    #1a7f38;
 
-  /* 阴影：三级，带环境色而非纯黑 */
-  --shadow-1: 0 2px 8px rgba(0,0,0,.28);
-  --shadow-2: 0 8px 28px rgba(0,0,0,.40);
-  --shadow-3: 0 24px 64px rgba(0,0,0,.52);
+  /* ---- 性能色（Alienware 红）：仅硬件性能状态 ---- */
+  --perf:          #e01b24;   /* 转速环、性能读数 */
+  --perf-soft:     rgba(224, 27, 36, .12);
+  --perf-text:     #c8140a;
 
-  /* 动效 */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 160ms;
-  --dur-base: 320ms;
-  --dur-slow: 640ms;
+  /* ---- 字体 ---- */
+  --font-ui:   -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display',
+               'PingFang SC', 'Helvetica Neue', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+
+  /* ---- 字阶 ---- */
+  /* Apple 的界面层级靠三个字号就能撑住：13 正文、11 辅助、22 以上读数 */
+  /* 整体比 macOS 默认大一档，便于长时间看读数。硬编码小字同步跟涨，
+     否则正文变大后 10px 辅助字会显得更小 */
+  --fs-foot:     12px;   /* 组标题、组脚 */
+  --fs-small:    13px;
+  --fs-control:  14px;   /* 行标签、按钮、控件 */
+  --fs-readout:  24px;   /* 读数 */
+  --fs-metric:   30px;   /* 主读数 */
+
+  /* ---- 分组表单度量 ---- */
+  /* 密度基准：System Settings 单行约 32px（38 太高，一行文字撑不起来） */
+  --row-h:       32px;
+  --row-px:      14px;   /* 行左右内边距，也是分隔线的缩进量 */
+  --group-r:     10px;   /* 分组圆角 */
+  --gap-group:   18px;   /* 组与组 */
+  --gap-title:   5px;    /* 组标题与容器 */
+  --pane-w:      780px;  /* 内容栏最大宽度，单列居中 */
+
+  /* ---- 间距 ---- */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;
+  --sp-4: 16px; --sp-5: 20px; --sp-6: 28px;
+
+  /* ---- 圆角 ---- */
+  --r-xs: 4px;
+  --r-sm: 6px;    /* 按钮、输入域 */
+  --r-md: 7px;    /* 分段控件 */
+  --r-full: 999px;
+
+  /* ---- 阴影：Apple 的组几乎不投影，靠 0.5px 描边 + 微阴影定边 ---- */
+  --shadow-group: 0 0 0 .5px var(--sep), 0 1px 1px rgba(0, 0, 0, .03);
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, .16), 0 0 0 .5px rgba(0, 0, 0, .06);
+  --shadow-knob: 0 1px 2px rgba(0, 0, 0, .16), 0 0 0 .5px rgba(0, 0, 0, .05);
+
+  /* ---- 布局 ---- */
+  --titlebar-h: 52px;
+  --sidebar-w:  216px;
+  --statusbar-h: 28px;
+
+  /* ---- 动效 ---- */
+  --ease: cubic-bezier(.32, .72, 0, 1);
+  --dur-fast: 110ms;
+  --dur-mid:  190ms;
+  --dur-base: 260ms;
+}
+
+/* 深色：抬高分组表面、压低描边，不用反相；同样带冷调 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:          #16191d;
+    --bg-card:     #22262b;
+    --bg-sidebar:  #1b1f23;
+    --bg-input:    #191d21;
+    --bg-hud:      #30353a;
+
+    --text:        #f2f4f7;
+    --text-2:      #99a0ab;
+    --text-3:      #7f8792;
+
+    --sep:         rgba(190, 205, 225, .085);
+    --sep-strong:  rgba(190, 205, 225, .17);
+    --fill:        rgba(120, 140, 170, .20);
+    --fill-strong: rgba(120, 140, 170, .34);
+    --hover:       rgba(190, 205, 225, .055);
+    --side-sel:    rgba(190, 205, 225, .12);
+    --side-sel-hover: rgba(190, 205, 225, .08);
+
+    --accent:      #0a84ff;
+    --accent-text: #5eb0ff;
+    --accent-soft: rgba(10, 132, 255, .24);
+    --red:         #ff453a;
+    --red-text:    #ff6b63;
+    --orange:      #ff9f0a;
+    --orange-text: #ffb340;
+    --green:       #30d158;
+    --green-text:  #4cd964;
+
+    --perf:        #ff353d;
+    --perf-soft:   rgba(255, 53, 61, .20);
+    --perf-text:   #ff615f;
+
+    --shadow-group: 0 0 0 .5px var(--sep), 0 1px 2px rgba(0, 0, 0, .28);
+    --shadow-float: 0 12px 34px rgba(0, 0, 0, .52), 0 0 0 .5px rgba(255, 255, 255, .08);
+    --shadow-knob: 0 1px 3px rgba(0, 0, 0, .50), 0 0 0 .5px rgba(0, 0, 0, .20);
+  }
 }

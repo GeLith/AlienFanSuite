@@ -11,7 +11,7 @@
   var DICT = {
     /* 顶栏 / 导航 */
     '连接中': 'Connecting',
-    '最高温度': 'Max Temp',
+    '当前温度': 'Current Temp',
     '启用曲线': 'Start Curve',
     '停用曲线': 'Stop Curve',
     '曲线调速引擎': 'Curve Engine',
@@ -31,6 +31,8 @@
     '读数直接来自 EC 的 WMAX 命令。boost 是叠加在 BIOS 曲线上的加速量，100% 时顶到 4800 RPM 上限。':
       'Readings come straight from the EC via WMAX. Boost is added on top of the BIOS curve; 100% reaches the 4800 RPM limit.',
     '处理器': 'CPU',
+    '风扇 1': 'Fan 1',
+    '风扇 2': 'Fan 2',
     '显卡': 'GPU',
     '当前模式': 'Current Mode',
     '目标转速': 'Target Speed',
@@ -42,7 +44,7 @@
     '性能': 'Performance',
     '强冷': 'Cooling',
     '满转': 'Full Speed',
-    '二进制备注 · boost 写入': 'Binary Note · boost write',
+    'boost 写入命令': 'Boost Write Command',
     '= 写入命令；': '= write command;',
     '= 设置 boost 百分比；': '= set boost percent;',
     '= 风扇 ID（': '= fan ID (',
@@ -92,7 +94,7 @@
     '散热模式': 'Thermal Modes',
     '模式码来自 EC 的 powers[] 表。不同档位对应不同 BIOS 温控基线；切换会清空 boost，可在曲线页重新应用。':
       'Mode codes come from the EC powers[] table. Each level has a different BIOS thermal baseline; switching clears boost, re-apply from the curve page.',
-    '二进制备注 · 模式': 'Binary Note · Mode',
+    '模式码': 'Mode Codes',
     '= 设置散热模式；': '= set thermal mode;',
     '= 模式原始码（USTT 表）：': '= raw mode code (USTT table):',
     '自定义/手动、': 'Custom/Manual, ',
@@ -107,6 +109,7 @@
     'G 模式': 'G Mode',
     '高性能散热策略': 'High-performance thermal policy',
     '二进制备注 · G 模式': 'Binary Note · G Mode',
+    'G 模式': 'G Mode',
     '读取状态；写入': 'read status; write ',
     '兜底。本机命令有效但读回 0，故按“支持”处理。':
       ' as fallback. The command works on this model but reads back 0, so it is treated as supported.',
@@ -121,8 +124,8 @@
     'a2 · 参数2': 'a2 · arg 2',
     '执行': 'Run',
     '结果：': 'Result: ',
-    '· 示例：读 FAN0 转速 = com 0x14 / sub 0x05 / a1 0x32':
-      '· example: read FAN0 RPM = com 0x14 / sub 0x05 / a1 0x32',
+    '· 示例：读风扇 1 转速 = com 0x14 / sub 0x05 / a1 0x32':
+      '· example: read Fan 1 RPM = com 0x14 / sub 0x05 / a1 0x32',
     '命令速查': 'Command Cheat Sheet',
     '读取 ·': 'read ·',
     '写入 ·': 'write ·',
@@ -156,12 +159,12 @@
 
     /* 启动与状态栏 */
     '启动与状态栏': 'Startup & Menu Bar',
-    '开机自启以后台方式运行，仅在菜单栏显示温度；也可单独设置启动时最小化。设置立即保存到本机偏好。':
-      'Launch at login runs in the background and shows temperature only in the menu bar; you can also set start-minimized separately. Changes save instantly to local preferences.',
+    '开机自启以后台方式运行，仅在菜单栏显示温度。更改会立即保存。':
+      'Launch at login runs in the background, showing temperature in the menu bar only. Changes save instantly.',
     '开机自启': 'Launch at Login',
-    '登录时自动后台启动，仅驻留菜单栏': 'Auto-start in background at login, menu bar only',
+    '登录时自动启动': 'Start automatically at login',
     '启动时最小化': 'Start Minimized',
-    '手动启动时也隐藏主窗口，仅状态栏显示': 'Hide the main window on manual launch too, status bar only',
+    '启动时隐藏主窗口': 'Hide the main window on launch',
     '状态栏显示温度': 'Menu Bar Temperature',
     '选择菜单栏图标上显示的温度来源，悬浮提示始终显示 CPU 与显卡两个读数。':
       'Choose the temperature source shown on the menu bar icon; the tooltip always shows both CPU and GPU readings.',
@@ -182,6 +185,9 @@
     '安全提示': 'Safety Note',
     '写入命令直接作用于 EC。误用原始 WMAX 可能导致风扇停转，请优先使用曲线与预设。':
       'Write commands act directly on the EC. Misusing raw WMAX may stop the fans; prefer the curve and profiles.',
+    '这是写入命令，将直接改变硬件状态。确定执行？':
+      'This is a write command and will change hardware state directly. Execute anyway?',
+    '确定向 EC 发送此命令？': 'Send this command to the EC?',
     '已安装': 'Installed',
     '未安装': 'Not installed',
     '已加载': 'Loaded',
@@ -229,7 +235,7 @@
     '已切到手动档位，曲线已停用': 'Manual level applied, curve stopped',
     '，曲线运行中，下一拍补发 boost': ', curve running, boost re-sent next tick',
     '，曲线未运行，请到控制台设定档位': ', curve stopped — set a level from the dashboard',
-    '· 曲线接管中，点击将切为手动': '· curve active, clicking switches to manual',
+    '· 曲线接管中，点击档位将切为手动': '· curve active, clicking a level switches to manual',
     '曲线已应用': 'Curve applied',
     '已载入 ': 'Loaded ',
     '恢复内置预设？当前自定义预设会被覆盖。': 'Reset built-in profiles? Custom profiles will be overwritten.',
@@ -245,11 +251,61 @@
     '错误：': 'Error: ',
     '调用失败': 'Call failed',
     '已连接 · ': 'Connected · ',
+    '已连接': 'Connected',
     ' 风扇 · ': ' fans · ',
     ' 传感器 · ': ' sensors · ',
     ' 档模式': ' modes',
     '未知错误': 'Unknown error',
-    '重新检测完成': 'Re-check complete'
+    '重新检测完成': 'Re-check complete',
+
+    /* 分组表单重构后新增 */
+    '风扇': 'Fans',
+    '读数': 'Readings',
+    '温度 → 转速映射': 'Temperature → Fan Speed',
+    '立即下发 boost': 'Apply Boost Now',
+    '环内是当前转速占最大转速的百分比，右侧为绝对转速。':
+      'The ring shows current speed as a percentage of maximum; the figure on the right is absolute RPM.',
+    '已保存的方案': 'Saved Profiles',
+    '配置文件': 'Config File',
+    '打开所在目录，或用内置方案覆盖当前自定义':
+      'Open the folder, or overwrite custom profiles with the built-in set',
+    '系统': 'System',
+    '停用曲线引擎': 'Stop Curve Engine',
+    '风扇交回 BIOS 温控策略': 'Return fans to the BIOS thermal policy',
+    '把 boost 归零并交还 EC': 'Set boost to zero and hand control back to the EC',
+    '手动检测': 'Manual Check',
+    '检测': 'Check',
+    '重新读取 kext 与 UserClient 状态': 'Re-read kext and UserClient status',
+    '启动': 'Startup',
+    '菜单栏': 'Menu Bar',
+    '显示温度': 'Show Temperature',
+    '悬浮提示始终显示 CPU 与显卡两个读数':
+      'The tooltip always shows both CPU and GPU readings',
+    '切换后立即生效，选择会保存在本机偏好中':
+      'Takes effect immediately; saved in local preferences',
+    'boost 是叠加在 BIOS 曲线上的加速量，100% 时顶到 4800 RPM 上限。所有读数直接来自 EC 的 WMAX 命令。':
+      'Boost adds on top of the BIOS curve — 100% reaches the 4800 RPM limit. All readings come straight from the EC via WMAX.',
+    'Alienware 风扇控制': 'Alienware Fan Control',
+    '应用版本': 'App Version',
+    '温度单位': 'Temperature Unit',
+    '显示单位': 'Display Unit',
+    '界面读数与菜单栏温度同时生效': 'Applies to on-screen readings and the menu bar temperature',
+    '摄氏度 °C': 'Celsius °C',
+    '华氏度 °F': 'Fahrenheit °F',
+    '仅改变显示数值，曲线调速与散热策略仍按摄氏度计算。':
+      'Only the displayed values change; curve control and thermal policies still use Celsius.',
+    '已切换为华氏度': 'Switched to Fahrenheit',
+    '已切换为摄氏度': 'Switched to Celsius',
+    '系统监控': 'System Monitor',
+    '内存': 'Memory',
+    '占用率': 'Usage',
+    '已用': 'Used',
+    '物理': 'Physical',
+    '标称': 'Nominal',
+    '实时': 'Live',
+    '曲线为最近 ': 'Chart shows the last ',
+    ' 秒占用率。CPU 频率默认取标称值；安装 Intel Power Gadget 后自动切换实时频率。数据来自系统公开接口，无需额外权限。':
+      ' seconds of usage. CPU frequency is nominal by default; install Intel Power Gadget for live frequency. Data comes from public system APIs, no extra permissions required.'
   };
 
   var lang = 'zh';

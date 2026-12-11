@@ -24,6 +24,8 @@
 @property (nonatomic, copy) void (^onLanguageChanged)(NSString *language);
 /* 状态栏温度来源变化后通知原生侧（立即刷新菜单栏标题与勾选） */
 @property (nonatomic, copy) void (^onMenuTempSourceChanged)(void);
+/* 温度单位变化后通知原生侧（立即刷新菜单栏标题与 tooltip） */
+@property (nonatomic, copy) void (^onTempUnitChanged)(void);
 
 /* 当前界面语言：zh / en。未设置时跟随系统首选语言 */
 + (NSString *)currentLanguage;
@@ -40,6 +42,11 @@
 /* 状态栏温度来源：0 = 最高温, 1 = CPU, 2 = 显卡 */
 + (NSInteger)menuTempSource;
 + (void)setMenuTempSource:(NSInteger)source;
+/* 温度显示单位：0 = 摄氏度, 1 = 华氏度。仅影响显示，内部计算始终用摄氏度 */
++ (NSInteger)tempUnit;
++ (void)setTempUnit:(NSInteger)unit;
+/* 摄氏转华氏显示（仅显示层使用） */
++ (int)displayTemp:(int)celsius;
 
 - (instancetype)initWithEngine:(AFCurveEngine *)engine;
 

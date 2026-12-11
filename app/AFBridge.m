@@ -1,5 +1,6 @@
 #import "AFBridge.h"
 #import "curve.h"
+#import "SysMonitor.h"
 #import <AppKit/AppKit.h>
 
 /* 本版本 App 要求的驱动版本。主版本必须一致，次版本不能低于此值。 */
@@ -7,6 +8,7 @@ static NSString * const AFRequiredDriverVersion = @"2.1.0";
 static NSString * const AFLanguageKey = @"AlienFanLanguage";
 static NSString * const AFStartMinimizedKey = @"AlienFanStartMinimized";
 static NSString * const AFMenuTempSourceKey = @"AlienFanMenuTempSource";
+static NSString * const AFTempUnitKey = @"AlienFanTempUnit";
 static NSString * const AFLaunchAgentLabel = @"com.dongdong.FanControl";
 static NSString * const AFLaunchAgentFile = @"com.dongdong.FanControl.plist";
 
@@ -46,6 +48,29 @@ static NSString * const AFLaunchAgentFile = @"com.dongdong.FanControl.plist";
     NSUserDefaults *ud = [NSUserDefaults standardUserDefaults];
     [ud setInteger:source forKey:AFMenuTempSourceKey];
     [ud synchronize];
+}
+
+/* 温度显示单位：0 = 摄氏度, 1 = 华氏度（默认摄氏） */
++ (NSInteger)tempUnit
+{
+    NSInteger v = [[NSUserDefaults standardUserDefaults] integerForKey:AFTempUnitKey];
+    return (v == 1) ? 1 : 0;
+}
+
++ (void)setTempUnit:(NSInteger)unit
+{
+    NSUserDefaults *ud = [NSUserDefaults standardUserDefaults];
+    [ud setInteger:(unit == 1 ? 1 : 0) forKey:AFTempUnitKey];
+    [ud synchronize];
+}
+
+/* 显示层换算：摄氏度 → 显示值。内部温度计算不受影响。 */
++ (int)displayTemp:(int)celsius
+{
+    if ([self tempUnit] == 1) {
+        return (int)lround(celsius * 9.0 / 5.0 + 32.0);
+    }
+    return celsius;
 }
 
 + (NSString *)launchAgentPath
@@ -95,7 +120,8 @@ static NSString * const AFLaunchAgentFile = @"com.dongdong.FanControl.plist";
     return @{
         @"launchAtLogin":   @([self isLaunchAtLogin]),
         @"startMinimized":  @([self startMinimized]),
-        @"menuTempSource":  @([self menuTempSource])
+        @"menuTempSource":  @([self menuTempSource]),
+        @"tempUnit":        @([self tempUnit])
     };
 }
 
@@ -292,6 +318,10 @@ static BOOL AFVersionCompatible(NSString *installed, NSString *required)
         [AFBridge setMenuTempSource:[args[@"source"] integerValue]];
         data = [AFBridge appSettings];
         if (_onMenuTempSourceChanged) _onMenuTempSourceChanged();
+    } else if ([cmd isEqualToString:@"setTempUnit"]) {
+        [AFBridge setTempUnit:[args[@"unit"] integerValue]];
+        data = [AFBridge appSettings];
+        if (_onTempUnitChanged) _onTempUnitChanged();
     } else if ([cmd isEqualToString:@"setBoost"]) {
         /* 手动档位与曲线引擎互斥：点固定档位即视为人工接管风扇。
            不先停引擎的话，timer 下一拍会按温度曲线覆盖刚下发的 boost，
@@ -443,6 +473,11 @@ static BOOL AFVersionCompatible(NSString *installed, NSString *required)
     NSMutableArray *presetArr = [NSMutableArray array];
     for (AFPreset *p in self.presets) [presetArr addObject:[p toDict]];
 
+    /* 系统资源采样（内部有最小间隔保护，多次调用不会污染历史） */
+    SysMonitor *sysmon = [SysMonitor shared];
+    [sysmon sample];
+    NSDictionary *systemMetrics = [sysmon snapshot];
+
     return @{
         @"connected": @(_engine.connected),
         @"running": @(_engine.running),
@@ -462,6 +497,7 @@ static BOOL AFVersionCompatible(NSString *installed, NSString *required)
         @"appVersion": [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"?",
         @"requiredDriverVersion": AFRequiredDriverVersion,
         @"settings": [AFBridge appSettings],
+        @"systemMetrics": systemMetrics,
         @"error": _engine.lastError ?: @""
     };
 }

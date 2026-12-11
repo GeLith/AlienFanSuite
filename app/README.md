@@ -12,7 +12,7 @@
 
 在 macOS 上通过 ACPI/WMI 的 `WMAX` 命令直接读写 EC，绕过 SMC（12 代 Dell 机器没有 i8k SMM 签名，SMCDellSensors 无法工作）。风扇 boost 叠加在 BIOS 温控曲线之上，100% 对应本机 4800 RPM 上限。
 
-> 发布包里的驱动版本 **2.1.0**，控制软件版本 **1.3.1**。应用设置页会实时检测驱动安装 / 加载 / UserClient 状态，并校验版本是否匹配。
+> 发布包里的驱动版本 **2.1.0**，控制软件版本 **1.3.2**。应用设置页会实时检测驱动安装 / 加载 / UserClient 状态，并校验版本是否匹配。
 
 ### 功能
 
@@ -26,6 +26,8 @@
 - **设置页**：驱动安装、内核加载、设备就绪、UserClient、版本匹配状态检测；一键重新检测
 - **设置页**：开机自启（用户级 LaunchAgent，后台驻留菜单栏）、启动时最小化、状态栏温度来源（最高温 / CPU / 显卡）可切换
 - **设置页**：界面语言一键切换 简体中文 / English，偏好本地持久化
+- **系统监控**：首页实时显示 CPU / 内存占用率的环形图与曲线图（40 秒历史），CPU 频率、内存已用量读数；单击状态栏温度图标弹出性能悬浮窗（双环 + 迷你曲线），右键仍为原菜单。全部基于 macOS 公开系统接口，无需额外权限、不改 kext
+- **温度单位**：设置页可切换摄氏度 / 华氏度，界面读数与菜单栏温度同时生效（内部计算始终用摄氏度）
 
 ### 兼容性
 
@@ -45,7 +47,7 @@
 从 Releases 下载 `AlienFanSuite-v*.zip`，解压后：
 
 ```bash
-cd AlienFanSuite-v1.3.1
+cd AlienFanSuite-v1.3.2
 sudo ./install.sh
 ```
 
@@ -69,7 +71,7 @@ sudo ./install.sh
 - `内核已加载 = 是`
 - `设备就绪 = 是`
 - `UserClient 连接 = 是`
-- `版本匹配`（App 1.3.1 ↔ 驱动 2.1.0）
+- `版本匹配`（App 1.3.2 ↔ 驱动 2.1.0）
 
 如某项为「否」，页面底部会给出对应处理提示。
 
@@ -142,7 +144,7 @@ A fan control suite for **Hackintosh on the entire Dell / Alienware lineup (any 
 
 On macOS it talks directly to the EC via ACPI/WMI `WMAX` commands, bypassing SMC (12th-gen Dell machines lack the i8k SMM signature, so SMCDellSensors does not work). Fan boost is layered on top of the BIOS thermal curve; 100% maps to this machine's 4800 RPM ceiling.
 
-> The release bundle ships driver **2.1.0** and controller **1.3.1**. The app's Settings page checks driver installation / kernel load / UserClient status in real time and verifies version compatibility.
+> The release bundle ships driver **2.1.0** and controller **1.3.2**. The app's Settings page checks driver installation / kernel load / UserClient status in real time and verifies version compatibility.
 
 ### Features
 
@@ -156,6 +158,8 @@ On macOS it talks directly to the EC via ACPI/WMI `WMAX` commands, bypassing SMC
 - **Settings**: driver install, kernel load, device readiness, UserClient, and version-match status checks; one-click re-check
 - **Settings**: launch at login (user-level LaunchAgent, menu-bar background), start minimized, menu bar temperature source (hottest / CPU / GPU)
 - **Settings**: one-click UI language switch 简体中文 / English, preference persisted locally
+- **System monitor**: live CPU / memory usage dials and sparkline charts (40-second history) on the home screen, with CPU frequency and used-memory readouts; click the menu bar temperature icon for a performance popover (dual dials + mini charts), right-click keeps the original menu. All data comes from public macOS system APIs — no extra permissions, no kext changes
+- **Temperature units**: switch Celsius / Fahrenheit in Settings; applies to on-screen readings and menu bar (internal calculations always use Celsius)
 
 ### Compatibility
 
@@ -175,7 +179,7 @@ On macOS it talks directly to the EC via ACPI/WMI `WMAX` commands, bypassing SMC
 Grab `AlienFanSuite-v*.zip` from Releases, unzip and run:
 
 ```bash
-cd AlienFanSuite-v1.3.1
+cd AlienFanSuite-v1.3.2
 sudo ./install.sh
 ```
 
@@ -199,7 +203,7 @@ After reboot, open FanControl and check the **Settings** page:
 - `kernel loaded = Yes`
 - `device ready = Yes`
 - `UserClient connected = Yes`
-- `version match` (App 1.3.1 ↔ driver 2.1.0)
+- `version match` (App 1.3.2 ↔ driver 2.1.0)
 
 If any item reads "No", the bottom of the page shows the corresponding hint.
 
